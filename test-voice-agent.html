@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Shepherds College Voice Agent</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">
+                🎙️ Shepherds College Voice Agent Tester
+            </h1>
+            <p class="text-gray-600 mb-4">
+                Test the AI voice agent's responses without making a phone call
+            </p>
+
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+                <p class="text-sm text-blue-800">
+                    <strong>Note:</strong> Make sure the server is running on http://localhost:3000
+                </p>
+            </div>
+
+            <!-- Conversation Interface -->
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    Ask a question:
+                </label>
+                <div class="flex gap-2">
+                    <input
+                        type="text"
+                        id="userInput"
+                        placeholder="e.g., What programs do you offer?"
+                        class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        onkeypress="if(event.key === 'Enter') sendMessage()"
+                    />
+                    <button
+                        onclick="sendMessage()"
+                        class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold"
+                    >
+                        Send
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Test Questions -->
+            <div class="mb-6">
+                <p class="text-sm font-semibold text-gray-700 mb-2">Quick test questions:</p>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="askQuestion('What is Shepherds College?')" class="px-3 py-1 bg-gray-200 rounded-lg hover:bg-gray-300 text-sm">
+                        What is Shepherds College?
+                    </button>
+                    <button onclick="askQuestion('What programs do you offer?')" class="px-3 py-1 bg-gray-200 rounded-lg hover:bg-gray-300 text-sm">
+                        What programs?
+                    </button>
+                    <button onclick="askQuestion('How can I apply?')" class="px-3 py-1 bg-gray-200 rounded-lg hover:bg-gray-300 text-sm">
+                        How to apply?
+                    </button>
+                    <button onclick="askQuestion('What is the tuition cost?')" class="px-3 py-1 bg-gray-200 rounded-lg hover:bg-gray-300 text-sm">
+                        Tuition cost?
+                    </button>
+                    <button onclick="askQuestion('How can I donate?')" class="px-3 py-1 bg-gray-200 rounded-lg hover:bg-gray-300 text-sm">
+                        How to donate?
+                    </button>
+                </div>
+            </div>
+
+            <!-- Conversation Display -->
+            <div class="bg-gray-50 rounded-lg p-4 min-h-[400px] max-h-[600px] overflow-y-auto mb-4" id="conversation">
+                <div class="text-gray-500 text-sm text-center py-8">
+                    Start a conversation by asking a question above
+                </div>
+            </div>
+
+            <!-- Session Info -->
+            <div class="flex justify-between items-center">
+                <button
+                    onclick="clearConversation()"
+                    class="px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 text-sm font-medium"
+                >
+                    Clear Conversation
+                </button>
+                <div class="text-sm text-gray-600">
+                    Session ID: <span id="sessionId" class="font-mono">test-session</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Server Status -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Server Status</h2>
+            <div id="serverStatus" class="text-gray-600">
+                Checking server...
+            </div>
+            <button
+                onclick="checkHealth()"
+                class="mt-3 px-4 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 text-sm font-medium"
+            >
+                Check Health
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+        let sessionId = 'test-session-' + Date.now();
+        document.getElementById('sessionId').textContent = sessionId;
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Add user message to conversation
+            addMessage('user', message);
+            input.value = '';
+
+            // Show loading
+            const loadingId = addMessage('assistant', 'Thinking...', true);
+
+            try {
+                const response = await fetch(`${API_URL}/test/conversation`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        sessionId: sessionId
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Server error');
+                }
+
+                const data = await response.json();
+
+                // Remove loading message
+                document.getElementById(loadingId).remove();
+
+                // Add AI response
+                addMessage('assistant', data.aiResponse);
+
+            } catch (error) {
+                // Remove loading message
+                document.getElementById(loadingId).remove();
+
+                addMessage('error', 'Error: Could not connect to server. Make sure it\'s running on port 3000.');
+                console.error('Error:', error);
+            }
+        }
+
+        function askQuestion(question) {
+            document.getElementById('userInput').value = question;
+            sendMessage();
+        }
+
+        function addMessage(role, content, isLoading = false) {
+            const conversation = document.getElementById('conversation');
+
+            // Remove empty state
+            if (conversation.children.length === 1 && conversation.children[0].classList.contains('text-center')) {
+                conversation.innerHTML = '';
+            }
+
+            const messageId = 'msg-' + Date.now();
+            const messageDiv = document.createElement('div');
+            messageDiv.id = messageId;
+            messageDiv.className = `mb-4 ${role === 'user' ? 'text-right' : 'text-left'}`;
+
+            let bgColor = 'bg-blue-100';
+            let textColor = 'text-blue-900';
+            let label = '👤 You';
+
+            if (role === 'assistant') {
+                bgColor = 'bg-green-100';
+                textColor = 'text-green-900';
+                label = '🤖 AI Assistant';
+            } else if (role === 'error') {
+                bgColor = 'bg-red-100';
+                textColor = 'text-red-900';
+                label = '⚠️ Error';
+            }
+
+            messageDiv.innerHTML = `
+                <div class="inline-block max-w-[80%] ${bgColor} ${textColor} rounded-lg p-3">
+                    <div class="text-xs font-semibold mb-1">${label}</div>
+                    <div class="text-sm">${content}</div>
+                    <div class="text-xs opacity-70 mt-1">${new Date().toLocaleTimeString()}</div>
+                </div>
+            `;
+
+            conversation.appendChild(messageDiv);
+            conversation.scrollTop = conversation.scrollHeight;
+
+            return messageId;
+        }
+
+        function clearConversation() {
+            const conversation = document.getElementById('conversation');
+            conversation.innerHTML = `
+                <div class="text-gray-500 text-sm text-center py-8">
+                    Conversation cleared. Start a new conversation!
+                </div>
+            `;
+
+            // Generate new session ID
+            sessionId = 'test-session-' + Date.now();
+            document.getElementById('sessionId').textContent = sessionId;
+        }
+
+        async function checkHealth() {
+            const statusDiv = document.getElementById('serverStatus');
+            statusDiv.innerHTML = 'Checking server...';
+
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+
+                statusDiv.innerHTML = `
+                    <div class="text-green-700">
+                        <div class="font-semibold">✅ Server is healthy!</div>
+                        <div class="text-sm mt-2 space-y-1">
+                            <div>Service: ${data.service}</div>
+                            <div>Status: ${data.status}</div>
+                            <div>Active Sessions: ${data.activeSessions}</div>
+                            <div>Last Check: ${new Date(data.timestamp).toLocaleString()}</div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <div class="text-red-700">
+                        <div class="font-semibold">❌ Server is not responding</div>
+                        <div class="text-sm mt-2">
+                            Make sure the server is running:<br>
+                            <code class="bg-gray-100 px-2 py-1 rounded">npm start</code>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Check server health on load
+        checkHealth();
+
+        // Auto-refresh health every 30 seconds
+        setInterval(checkHealth, 30000);
+    </script>
+</body>
+</html>

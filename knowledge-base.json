@@ -1,0 +1,77 @@
+{
+  "organization": {
+    "name": "Shepherds College",
+    "website": "www.shepherdscollege.edu",
+    "mission": "Providing post-secondary education for young adults with intellectual and developmental disabilities",
+    "description": "Shepherds College is a Christian post-secondary program dedicated to empowering young adults with intellectual and developmental disabilities to reach their full potential through education, vocational training, and spiritual development."
+  },
+  "programs": {
+    "overview": "Shepherds College offers comprehensive programs designed to help students develop independent living skills, vocational competencies, and social abilities.",
+    "duration": "Typically 2-4 year programs",
+    "focus_areas": [
+      "Independent living skills",
+      "Vocational training",
+      "Social and communication skills",
+      "Spiritual development",
+      "Life skills education"
+    ]
+  },
+  "admission": {
+    "eligibility": "Young adults with intellectual and developmental disabilities",
+    "age_range": "Typically 18-30 years old",
+    "process": "Application review, campus visit, interview, and assessment",
+    "requirements": "Students should be motivated to learn and grow in independence"
+  },
+  "campus_life": {
+    "residential": "On-campus residential options available",
+    "activities": "Social events, recreational activities, spiritual life programs, and community engagement",
+    "support": "24/7 staff support and individualized care plans"
+  },
+  "financial": {
+    "tuition_info": "Tuition varies based on program. Financial aid and scholarships available.",
+    "payment_options": "Multiple payment plans available",
+    "fundraising": "Active donor program to support students and programs"
+  },
+  "contact": {
+    "phone": "Contact information available on website",
+    "email": "Available through website contact form",
+    "address": "Location information available on www.shepherdscollege.edu",
+    "general_inquiry": "For specific information, please visit shepherdscollege.edu or request to speak with an admissions counselor"
+  },
+  "donor_information": {
+    "opportunities": "Various giving opportunities including annual fund, scholarships, capital campaigns, and planned giving",
+    "impact": "Donations directly support students with disabilities in achieving independence and meaningful lives",
+    "tax_benefits": "Shepherds College is a 501(c)(3) organization - donations are tax-deductible",
+    "donor_relations": "Personalized donor stewardship and impact reporting available"
+  },
+  "faqs": [
+    {
+      "question": "What is Shepherds College?",
+      "answer": "Shepherds College is a post-secondary educational institution for young adults with intellectual and developmental disabilities, focusing on independent living, vocational training, and spiritual development."
+    },
+    {
+      "question": "Who can attend Shepherds College?",
+      "answer": "Young adults with intellectual and developmental disabilities, typically between 18-30 years old, who are motivated to develop independence and life skills."
+    },
+    {
+      "question": "What programs do you offer?",
+      "answer": "We offer comprehensive programs including independent living skills, vocational training, social development, and spiritual growth, typically lasting 2-4 years."
+    },
+    {
+      "question": "Is housing available?",
+      "answer": "Yes, we offer on-campus residential options with 24/7 staff support."
+    },
+    {
+      "question": "How can I support Shepherds College?",
+      "answer": "You can support us through donations to our annual fund, scholarships, capital campaigns, or planned giving. All donations are tax-deductible as we are a 501(c)(3) organization."
+    },
+    {
+      "question": "How do I apply?",
+      "answer": "The admission process includes submitting an application, campus visit, interview, and assessment. For detailed information, please visit our website at shepherdscollege.edu or contact our admissions office."
+    },
+    {
+      "question": "What is the tuition cost?",
+      "answer": "Tuition varies based on the specific program. We offer financial aid and scholarships. For current tuition rates and financial aid information, please visit our website or contact our admissions office."
+    }
+  ]
+}
