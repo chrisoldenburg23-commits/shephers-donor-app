@@ -11,228 +11,221 @@
 <body>
     <div id="root"></div>
     <script>
-        const { useState } = React;
+        const { useState, useMemo } = React;
         const e = React.createElement;
-        
-        function DonorApp() {
-            const [view, setView] = useState('start');
-            const [status, setStatus] = useState('Not Contacted');
-            const [notes, setNotes] = useState([]);
+
+        const PROSPECTS = [
+          { id: 1, name: "Ethridge HVAC", website: "https://www.ethridgehvac.com", phone: "205-428-6935", email: "", niche: "HVAC", location: "Birmingham" },
+          { id: 2, name: "Guin Service LLC", website: "https://www.guinservice.com", phone: "205-595-4846", email: "", niche: "HVAC", location: "Birmingham" },
+          { id: 3, name: "Holland Commercial Services (HCS)", website: "https://www.hollandhcs.com", phone: "", email: "", niche: "HVAC", location: "Birmingham" },
+          { id: 4, name: "Standard Heating, Cooling & Plumbing", website: "https://www.standardheatingandairconditioning.com", phone: "", email: "", niche: "HVAC", location: "Birmingham" },
+          { id: 5, name: "Capital Heating & Cooling", website: "https://www.capitalcomfort.com", phone: "", email: "", niche: "HVAC", location: "Birmingham" },
+          { id: 6, name: "Cool Breeze Inc.", website: "https://coolbreezeinc.com", phone: "205-444-3155", email: "info@coolbreezeinc.com", niche: "HVAC", location: "Hoover" },
+          { id: 7, name: "Casper Heating & Cooling", website: "https://www.casper-hvac.com", phone: "205-903-9599", email: "", niche: "HVAC", location: "Hoover" },
+          { id: 8, name: "Sentry Heating, Air, Plumbing & Electrical", website: "https://sentryheating.com", phone: "205-979-9864", email: "", niche: "HVAC", location: "Vestavia Hills" },
+          { id: 9, name: "Infinity Air Solutions Inc.", website: "https://www.infinityairsolutions.com", phone: "205-291-4869", email: "", niche: "HVAC", location: "Hoover" },
+          { id: 10, name: "Perfect Service Heating & Air", website: "https://www.perfecthvac.com", phone: "205-206-6091", email: "", niche: "HVAC", location: "Trussville" },
+          { id: 11, name: "Grissom Brother Service Company", website: "https://grissomservice.com", phone: "205-591-7787", email: "", niche: "HVAC", location: "Birmingham" },
+          { id: 12, name: "Sullivan Service Co.", website: "https://sullivanserviceco.com", phone: "205-250-1170", email: "", niche: "HVAC", location: "Birmingham" },
+          { id: 13, name: "Brown Heating, Cooling & Plumbing", website: "https://www.brownheatingandcooling.com", phone: "205-418-8486", email: "service@brownheatingandcooling.com", niche: "HVAC", location: "Hueytown" },
+          { id: 14, name: "Carden Heating & Cooling Inc.", website: "https://cardenhvac.com", phone: "205-669-2459", email: "", niche: "HVAC", location: "Calera" },
+          { id: 15, name: "Douglas Cooling & Heating", website: "https://www.douglascoolingandheating.com", phone: "205-988-3706", email: "", niche: "HVAC", location: "Pelham" },
+          { id: 16, name: "Stability Mechanical LLC", website: "https://stabilitymechanical.com", phone: "205-783-5525", email: "", niche: "HVAC", location: "Birmingham" },
+          { id: 17, name: "Total Comfort Heating and Air LLC", website: "https://totalcomfortal.com", phone: "205-509-1929", email: "", niche: "HVAC", location: "Birmingham" },
+          { id: 18, name: "Irwin HVAC Services LLC", website: "https://irwinhvacservices.com", phone: "205-656-0684", email: "", niche: "HVAC", location: "Moody" },
+          { id: 19, name: "Campbell Air Conditioning", website: "https://campbell-hvac.com", phone: "205-427-7390", email: "bryan@campbell-hvac.com", niche: "HVAC", location: "Trussville" },
+          { id: 20, name: "Polar Bear Services Co.", website: "https://polarbearservicesco.com", phone: "205-497-2327", email: "", niche: "HVAC", location: "Leeds" },
+          { id: 21, name: "Alabama Cooling and Heating", website: "https://alabamahvacservices.com", phone: "205-956-4328", email: "kenzy@alacool.online", niche: "HVAC", location: "Birmingham" },
+          { id: 22, name: "Wilbur's Air Conditioning, Heating & Plumbing", website: "https://wilbur1.com", phone: "205-655-2396", email: "", niche: "HVAC", location: "Trussville" },
+          { id: 23, name: "W.C. Wright & Son Inc.", website: "https://wcwright.com", phone: "205-252-2408", email: "", niche: "HVAC", location: "Leeds" },
+          { id: 24, name: "Stegall Heating, Air, Plumbing & Electrical", website: "https://callstegall.com", phone: "205-251-0330", email: "", niche: "HVAC", location: "Birmingham" },
+          { id: 25, name: "Integrity Heating and Air LLC", website: "https://birminghamalabamahvac.com", phone: "205-529-4771", email: "rhett.integrityhvac@gmail.com", niche: "HVAC", location: "Birmingham" },
+          { id: 26, name: "Plus One Heating, Air & Plumbing", website: "https://www.plusoneheatingandair.com", phone: "659-212-6148", email: "", niche: "HVAC", location: "Birmingham" },
+          { id: 27, name: "Autumn Air Home Services", website: "https://autumnairbirmingham.com", phone: "205-800-3400", email: "", niche: "HVAC", location: "Birmingham" },
+          { id: 28, name: "Air Experts", website: "https://theairexperts.net", phone: "", email: "", niche: "HVAC", location: "Birmingham" },
+          { id: 29, name: "Turn Key Realty LLC", website: "https://www.turnkeyal.com", phone: "205-841-2250", email: "", niche: "Property Management", location: "Fultondale" },
+          { id: 30, name: "Signal Property Management", website: "https://www.signalrents.com", phone: "205-306-5616", email: "mark@signalrents.com", niche: "Property Management", location: "Birmingham" },
+          { id: 31, name: "Watts Realty Company", website: "https://www.wattsrealty.com", phone: "205-251-1267", email: "contact@wattsrealty.com", niche: "Property Management", location: "Birmingham" },
+          { id: 32, name: "Decas Group Property Management", website: "https://www.decasrealty.com", phone: "205-982-5647", email: "info@decasgroup.com", niche: "Property Management", location: "Birmingham" },
+          { id: 33, name: "Mega Agent Rental Management", website: "https://megaagentrentals.com", phone: "205-267-1520", email: "Trista@MegaAgentRentals.com", niche: "Property Management", location: "Birmingham" },
+          { id: 34, name: "America's Rental Managers (ARM)", website: "https://www.armrents.com", phone: "205-824-5008", email: "", niche: "Property Management", location: "Birmingham" },
+          { id: 35, name: "Evernest Property Management Birmingham", website: "https://www.birminghampropertymanagement.co", phone: "205-940-6363", email: "support@evernest.co", niche: "Property Management", location: "Birmingham" },
+          { id: 36, name: "Continental Realty Management Inc.", website: "https://continentalrealtyteam.com", phone: "205-631-0101", email: "info@continentalrealtyteam.com", niche: "Property Management", location: "Gardendale" },
+          { id: 37, name: "Real Property Management Victory", website: "https://www.victoryrpm.com", phone: "205-793-0700", email: "", niche: "Property Management", location: "Birmingham" },
+          { id: 38, name: "All County Central Property Management", website: "https://www.allcountyprop.com/locations/alabama/birmingham/", phone: "205-961-3270", email: "", niche: "Property Management", location: "Hoover" },
+          { id: 39, name: "Dean & Associates Inc.", website: "https://deanandassociatesinc.com", phone: "", email: "", niche: "Property Management", location: "Birmingham" },
+          { id: 40, name: "Rudulph Real Estate (Rudulph Rents)", website: "https://www.rudulphrents.com", phone: "205-879-4691", email: "", niche: "Property Management", location: "Birmingham" },
+          { id: 41, name: "Specialized Property Management Birmingham", website: "https://specializedpropertymanagementbirmingham.com", phone: "", email: "", niche: "Property Management", location: "Birmingham" },
+          { id: 42, name: "Transform Real Estate & Property Management", website: "https://www.transformrealestate.org", phone: "205-774-8824", email: "", niche: "Property Management", location: "Birmingham" },
+          { id: 43, name: "PMI Birmingham Region", website: "https://www.birminghampropertymanagementinc.com", phone: "205-583-2500", email: "", niche: "Property Management", location: "Pinson" },
+          { id: 44, name: "Arbour Valley Management LLC", website: "https://www.arbourvalley.com", phone: "205-981-3300", email: "info@arbourvalley.com", niche: "Property Management", location: "Birmingham" },
+          { id: 45, name: "BJ Gardner Property Management LLC", website: "https://www.bjgardner.com", phone: "205-593-3975", email: "", niche: "Property Management", location: "Birmingham" },
+          { id: 46, name: "Atlas Rental Property", website: "https://atlasrentalproperty.com", phone: "205-730-0333", email: "info@atlasrpm.com", niche: "Property Management", location: "Birmingham" }
+        ];
+
+        const STATUS_OPTIONS = ['Not Contacted', 'Contacted', 'Meeting Scheduled', 'Proposal Sent', 'Follow Up Needed', 'Committed', 'Not Interested'];
+
+        const STATUS_COLORS = {
+            'Not Contacted': 'bg-gray-100 text-gray-700 border-gray-300',
+            'Contacted': 'bg-blue-100 text-blue-700 border-blue-300',
+            'Meeting Scheduled': 'bg-yellow-100 text-yellow-700 border-yellow-300',
+            'Proposal Sent': 'bg-purple-100 text-purple-700 border-purple-300',
+            'Follow Up Needed': 'bg-orange-100 text-orange-700 border-orange-300',
+            'Committed': 'bg-green-100 text-green-700 border-green-300',
+            'Not Interested': 'bg-red-100 text-red-700 border-red-300'
+        };
+
+        const NICHE_COLORS = {
+            'HVAC': 'bg-blue-100 text-blue-700',
+            'Property Management': 'bg-purple-100 text-purple-700'
+        };
+
+        function useLocalStorage(key, initialValue) {
+            const [storedValue, setStoredValue] = useState(function() {
+                try {
+                    const item = window.localStorage.getItem(key);
+                    return item ? JSON.parse(item) : initialValue;
+                } catch (err) {
+                    return initialValue;
+                }
+            });
+            function setValue(value) {
+                try {
+                    const valueToStore = typeof value === 'function' ? value(storedValue) : value;
+                    setStoredValue(valueToStore);
+                    window.localStorage.setItem(key, JSON.stringify(valueToStore));
+                } catch (err) {}
+            }
+            return [storedValue, setValue];
+        }
+
+        function ProspectDetail({ prospect, crm, onUpdateCrm, onBack }) {
             const [showNoteModal, setShowNoteModal] = useState(false);
             const [noteText, setNoteText] = useState('');
             const [followUpDate, setFollowUpDate] = useState('');
-            
-            const statusOptions = ['Not Contacted', 'Contacted', 'Meeting Scheduled', 'Proposal Sent', 'Follow Up Needed', 'Committed', 'Not Interested'];
-            
-            const getStatusColor = function(s) {
-                const colors = {
-                    'Not Contacted': 'bg-gray-100 text-gray-700 border-gray-300',
-                    'Contacted': 'bg-blue-100 text-blue-700 border-blue-300',
-                    'Meeting Scheduled': 'bg-yellow-100 text-yellow-700 border-yellow-300',
-                    'Proposal Sent': 'bg-purple-100 text-purple-700 border-purple-300',
-                    'Follow Up Needed': 'bg-orange-100 text-orange-700 border-orange-300',
-                    'Committed': 'bg-green-100 text-green-700 border-green-300',
-                    'Not Interested': 'bg-red-100 text-red-700 border-red-300'
-                };
-                return colors[s] || colors['Not Contacted'];
-            };
-            
-            const addNote = function() {
-                if (noteText.trim()) {
-                    const newNote = {
-                        text: noteText,
-                        date: new Date().toISOString()
-                    };
-                    setNotes([...notes, newNote]);
-                    setNoteText('');
-                    setFollowUpDate('');
-                    setShowNoteModal(false);
-                    if (status === 'Not Contacted') {
-                        setStatus('Contacted');
-                    }
-                }
-            };
-            
-            if (view === 'start') {
-                return e('div', { className: 'min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4 sm:p-8' },
-                    e('div', { className: 'max-w-4xl mx-auto' },
-                        e('div', { className: 'bg-white rounded-lg shadow-xl p-6 sm:p-8 mb-6' },
-                            e('div', { className: 'flex items-center gap-4 mb-6' },
-                                e('span', { className: 'text-4xl sm:text-5xl' }, '❤️'),
-                                e('div', null,
-                                    e('h1', { className: 'text-2xl sm:text-3xl font-bold text-gray-800' }, 'Shepherds College'),
-                                    e('p', { className: 'text-sm sm:text-base text-gray-600' }, 'Donor Prospecting Tool - Interactive Demo')
-                                )
-                            ),
-                            e('div', { className: 'bg-blue-50 p-4 sm:p-6 rounded-lg mb-6 space-y-2 sm:space-y-3' },
-                                e('p', { className: 'text-sm sm:text-base text-gray-700 flex items-start gap-2' },
-                                    e('span', null, '✅'),
-                                    e('span', null, '200+ Verified Donor Prospects across 34 states')
-                                ),
-                                e('p', { className: 'text-sm sm:text-base text-gray-700 flex items-start gap-2' },
-                                    e('span', null, '✅'),
-                                    e('span', null, 'Full Contact Details (Phone, Email, Physical Address)')
-                                ),
-                                e('p', { className: 'text-sm sm:text-base text-gray-700 flex items-start gap-2' },
-                                    e('span', null, '✅'),
-                                    e('span', null, 'CRM Tracking: Notes, Status, Follow-ups')
-                                )
-                            ),
-                            e('div', { className: 'bg-green-50 border-l-4 border-green-400 p-4 mb-6' },
-                                e('p', { className: 'text-sm font-semibold text-green-800' }, '💰 Subscription Model: $999/year'),
-                                e('p', { className: 'text-xs sm:text-sm text-green-700 mt-1' }, 'Includes quarterly updates with 60-80 new prospects per year + updated contact info')
-                            ),
-                            e('button', {
-                                onClick: function() { setView('alabama'); },
-                                className: 'w-full bg-blue-600 text-white py-4 px-6 rounded-lg hover:bg-blue-700 transition-colors font-semibold text-lg'
-                            }, 'See Live Demo → Alabama Prospect with CRM')
-                        ),
-                        e('div', { className: 'bg-white rounded-lg shadow-lg p-4 sm:p-6' },
-                            e('h3', { className: 'font-semibold text-gray-800 mb-3 text-base sm:text-lg' }, 'About Shepherds College'),
-                            e('p', { className: 'text-sm sm:text-base text-gray-600 mb-3' }, 'Post-secondary education for young adults with intellectual and developmental disabilities.'),
-                            e('a', {
-                                href: 'https://www.shepherdscollege.edu',
-                                target: '_blank',
-                                className: 'text-blue-600 text-sm sm:text-base font-medium hover:text-blue-800'
-                            }, 'Visit www.shepherdscollege.edu →')
-                        )
-                    )
-                );
+
+            const status = crm.status || 'Not Contacted';
+            const notes = crm.notes || [];
+            const savedFollowUp = crm.followUpDate || '';
+
+            function saveNote() {
+                if (!noteText.trim()) return;
+                const newNote = { text: noteText, date: new Date().toISOString() };
+                const newNotes = [...notes, newNote];
+                onUpdateCrm({
+                    status: status === 'Not Contacted' ? 'Contacted' : status,
+                    notes: newNotes,
+                    followUpDate: followUpDate || savedFollowUp
+                });
+                setNoteText('');
+                setFollowUpDate('');
+                setShowNoteModal(false);
             }
-            
-            // Alabama Prospect View with CRM
+
             return e('div', { className: 'min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4' },
-                e('div', { className: 'max-w-4xl mx-auto' },
+                e('div', { className: 'max-w-2xl mx-auto' },
                     e('button', {
-                        onClick: function() { setView('start'); },
-                        className: 'mb-4 px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 font-medium text-sm'
-                    }, '← Back'),
-                    
-                    // Prospect Card
-                    e('div', { className: 'bg-white rounded-lg shadow-xl p-4 sm:p-6 mb-4' },
-                        e('div', { className: 'flex items-start justify-between mb-4' },
+                        onClick: onBack,
+                        className: 'mb-4 px-4 py-2 bg-white rounded-lg shadow hover:bg-gray-50 font-medium text-sm text-gray-700'
+                    }, '← Back to List'),
+
+                    e('div', { className: 'bg-white rounded-lg shadow-xl p-5 mb-4' },
+                        e('div', { className: 'flex items-start justify-between mb-3' },
                             e('div', { className: 'flex-1' },
-                                e('h2', { className: 'text-xl sm:text-2xl font-bold text-gray-800 mb-2' }, 'Community Foundation of Greater Birmingham'),
-                                e('span', { className: 'inline-block text-xs sm:text-sm px-3 py-1 rounded-full bg-purple-100 text-purple-700' }, 'Foundation')
+                                e('h2', { className: 'text-xl font-bold text-gray-800 mb-1' }, prospect.name),
+                                e('div', { className: 'flex flex-wrap gap-2' },
+                                    e('span', { className: 'text-xs px-2 py-1 rounded-full ' + (NICHE_COLORS[prospect.niche] || 'bg-gray-100 text-gray-700') }, prospect.niche),
+                                    e('span', { className: 'text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-600' }, prospect.location)
+                                )
                             )
                         ),
-                        
-                        // Status Badge
-                        e('div', { className: 'mb-4' },
-                            e('span', { className: 'inline-block text-xs sm:text-sm px-3 py-1 rounded border ' + getStatusColor(status) }, status),
-                            notes.length > 0 ? e('span', { className: 'ml-2 text-xs text-gray-500' }, '📝 ' + notes.length + ' note' + (notes.length > 1 ? 's' : '')) : null,
-                            followUpDate ? e('div', { className: 'mt-2 text-xs text-orange-600' }, '⏰ Follow up: ' + followUpDate) : null
+
+                        e('div', { className: 'mt-3 mb-4' },
+                            e('span', { className: 'text-xs px-3 py-1 rounded border ' + (STATUS_COLORS[status] || STATUS_COLORS['Not Contacted']) }, status),
+                            savedFollowUp ? e('span', { className: 'ml-2 text-xs text-orange-600' }, '⏰ Follow up: ' + savedFollowUp) : null
                         ),
-                        
-                        // Contact Info
-                        e('div', { className: 'space-y-3 text-sm mb-4' },
-                            e('div', null,
-                                e('p', { className: 'font-semibold text-gray-700 mb-1' }, '📍 Location'),
-                                e('p', { className: 'text-gray-600 ml-4' }, '2100 First Avenue North, Suite 700, Birmingham, AL 35203')
-                            ),
-                            e('div', null,
-                                e('p', { className: 'font-semibold text-gray-700 mb-1' }, '☎️ Phone'),
-                                e('p', { className: 'text-gray-800 font-medium ml-4' }, '(205) 327-3800')
-                            ),
-                            e('div', null,
-                                e('p', { className: 'font-semibold text-gray-700 mb-1' }, '📧 Email'),
-                                e('p', { className: 'text-gray-800 font-medium ml-4' }, 'info@cfbham.org')
-                            ),
-                            e('div', null,
-                                e('p', { className: 'font-semibold text-gray-700 mb-1' }, '🌐 Website'),
-                                e('p', { className: 'text-blue-600 font-medium ml-4' }, 'cfbham.org')
-                            ),
-                            e('div', null,
-                                e('p', { className: 'font-semibold text-gray-700 mb-1' }, '👤 Key Contact'),
-                                e('p', { className: 'text-gray-800 ml-4' }, 'Christopher Nanni, President & CEO')
-                            ),
-                            e('div', null,
-                                e('p', { className: 'font-semibold text-gray-700 mb-1' }, '💰 Estimated Capacity'),
-                                e('p', { className: 'text-green-600 font-semibold ml-4' }, 'Principal Gift ($100K+)')
-                            )
-                        ),
-                        
-                        e('div', { className: 'border-t border-gray-200 pt-4 mb-4' },
-                            e('p', { className: 'font-semibold text-gray-700 mb-2' }, '💡 Mission Alignment'),
-                            e('p', { className: 'text-gray-600 text-sm' }, 'Has donor-advised funds focused on disability services and Christian education. Assets over $250M. Serves Jefferson, Shelby, Blount counties. Good source for Birmingham area donor connections.')
-                        ),
-                        
-                        e('div', { className: 'border-t border-gray-200 pt-4' },
-                            e('p', { className: 'font-semibold text-gray-700 mb-2' }, '📝 Next Steps'),
-                            e('p', { className: 'text-gray-600 text-sm' }, 'Contact their program officers about disability education initiatives. Request meeting with Education Program Officer.')
+
+                        e('div', { className: 'space-y-2 text-sm' },
+                            prospect.phone ? e('div', { className: 'flex gap-2' },
+                                e('span', { className: 'font-medium text-gray-500 w-16' }, 'Phone'),
+                                e('span', { className: 'text-gray-800' }, prospect.phone)
+                            ) : null,
+                            prospect.email ? e('div', { className: 'flex gap-2' },
+                                e('span', { className: 'font-medium text-gray-500 w-16' }, 'Email'),
+                                e('a', { href: 'mailto:' + prospect.email, className: 'text-blue-600 hover:underline break-all' }, prospect.email)
+                            ) : null,
+                            prospect.website ? e('div', { className: 'flex gap-2' },
+                                e('span', { className: 'font-medium text-gray-500 w-16' }, 'Website'),
+                                e('a', { href: prospect.website, target: '_blank', className: 'text-blue-600 hover:underline break-all' }, prospect.website.replace(/^https?:\/\//, ''))
+                            ) : null
                         )
                     ),
-                    
-                    // CRM Section
-                    e('div', { className: 'bg-white rounded-lg shadow-xl p-4 sm:p-6 mb-4' },
-                        e('h3', { className: 'text-lg font-bold text-gray-800 mb-4' }, '📊 CRM Tracking'),
-                        
-                        // Status Dropdown
+
+                    e('div', { className: 'bg-white rounded-lg shadow-xl p-5 mb-4' },
+                        e('h3', { className: 'text-base font-bold text-gray-800 mb-3' }, 'CRM Tracking'),
+
                         e('div', { className: 'mb-4' },
-                            e('label', { className: 'block text-sm font-semibold text-gray-700 mb-2' }, 'Update Status:'),
+                            e('label', { className: 'block text-xs font-semibold text-gray-600 mb-1' }, 'Status'),
                             e('select', {
                                 value: status,
-                                onChange: function(ev) { setStatus(ev.target.value); },
-                                className: 'w-full p-3 border-2 border-gray-300 rounded-lg text-sm'
-                            }, statusOptions.map(function(s) {
+                                onChange: function(ev) { onUpdateCrm({ status: ev.target.value, notes: notes, followUpDate: savedFollowUp }); },
+                                className: 'w-full p-2 border border-gray-300 rounded-lg text-sm'
+                            }, STATUS_OPTIONS.map(function(s) {
                                 return e('option', { key: s, value: s }, s);
                             }))
                         ),
-                        
-                        // Notes Section
-                        e('div', { className: 'mb-4' },
-                            e('h4', { className: 'text-sm font-semibold text-gray-700 mb-2' }, 'Conversation Notes'),
-                            notes.length > 0 
-                                ? e('div', { className: 'space-y-2 mb-3' },
+
+                        e('div', null,
+                            e('div', { className: 'flex items-center justify-between mb-2' },
+                                e('h4', { className: 'text-xs font-semibold text-gray-600' }, 'Notes' + (notes.length > 0 ? ' (' + notes.length + ')' : '')),
+                                e('button', {
+                                    onClick: function() { setShowNoteModal(true); },
+                                    className: 'text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700'
+                                }, '+ Add Note')
+                            ),
+                            notes.length > 0
+                                ? e('div', { className: 'space-y-2' },
                                     notes.map(function(note, idx) {
                                         return e('div', { key: idx, className: 'bg-gray-50 p-3 rounded text-xs' },
-                                            e('div', { className: 'text-gray-500 mb-1' }, new Date(note.date).toLocaleString()),
+                                            e('div', { className: 'text-gray-400 mb-1' }, new Date(note.date).toLocaleString()),
                                             e('div', { className: 'text-gray-800' }, note.text)
                                         );
                                     })
                                 )
-                                : e('p', { className: 'text-xs text-gray-500 mb-3' }, 'No notes yet - try adding one!'),
-                            
-                            e('button', {
-                                onClick: function() { setShowNoteModal(true); },
-                                className: 'w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 text-sm font-medium'
-                            }, '+ Add Note')
+                                : e('p', { className: 'text-xs text-gray-400' }, 'No notes yet.')
                         )
                     ),
-                    
-                    // Note Modal
+
                     showNoteModal ? e('div', { className: 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50' },
-                        e('div', { className: 'bg-white rounded-lg max-w-md w-full p-6' },
-                            e('h3', { className: 'text-lg font-bold text-gray-800 mb-4' }, 'Add Conversation Note'),
-                            e('div', { className: 'space-y-4' },
+                        e('div', { className: 'bg-white rounded-lg max-w-md w-full p-5' },
+                            e('h3', { className: 'text-base font-bold text-gray-800 mb-4' }, 'Add Note'),
+                            e('div', { className: 'space-y-3' },
+                                e('textarea', {
+                                    value: noteText,
+                                    onChange: function(ev) { setNoteText(ev.target.value); },
+                                    placeholder: 'What did you discuss? What are the next steps?',
+                                    className: 'w-full p-3 border border-gray-300 rounded-lg text-sm',
+                                    rows: 4,
+                                    autoFocus: true
+                                }),
                                 e('div', null,
-                                    e('label', { className: 'block text-sm font-medium text-gray-700 mb-1' }, 'Note'),
-                                    e('textarea', {
-                                        value: noteText,
-                                        onChange: function(ev) { setNoteText(ev.target.value); },
-                                        placeholder: 'What did you discuss? What are the next steps?',
-                                        className: 'w-full p-3 border border-gray-300 rounded-lg text-sm',
-                                        rows: 4
-                                    })
-                                ),
-                                e('div', null,
-                                    e('label', { className: 'block text-sm font-medium text-gray-700 mb-1' }, 'Follow-Up Date (Optional)'),
+                                    e('label', { className: 'block text-xs font-medium text-gray-600 mb-1' }, 'Follow-Up Date (optional)'),
                                     e('input', {
                                         type: 'date',
                                         value: followUpDate,
                                         onChange: function(ev) { setFollowUpDate(ev.target.value); },
-                                        className: 'w-full p-3 border border-gray-300 rounded-lg text-sm'
+                                        className: 'w-full p-2 border border-gray-300 rounded-lg text-sm'
                                     })
                                 ),
                                 e('div', { className: 'flex gap-2' },
                                     e('button', {
                                         onClick: function() { setShowNoteModal(false); setNoteText(''); setFollowUpDate(''); },
-                                        className: 'flex-1 bg-gray-200 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-300'
+                                        className: 'flex-1 bg-gray-200 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-300 text-sm'
                                     }, 'Cancel'),
                                     e('button', {
-                                        onClick: addNote,
+                                        onClick: saveNote,
                                         disabled: !noteText.trim(),
-                                        className: 'flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed'
+                                        className: 'flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-sm'
                                     }, 'Save Note')
                                 )
                             )
@@ -241,7 +234,165 @@
                 )
             );
         }
-        
+
+        function DonorApp() {
+            const [view, setView] = useState('list');
+            const [selectedId, setSelectedId] = useState(null);
+            const [filterNiche, setFilterNiche] = useState('All');
+            const [filterStatus, setFilterStatus] = useState('All');
+            const [search, setSearch] = useState('');
+            const [crmData, setCrmData] = useLocalStorage('shepherds-crm-v2', {});
+
+            function updateCrm(id, data) {
+                setCrmData(function(prev) {
+                    const next = Object.assign({}, prev);
+                    next[id] = data;
+                    return next;
+                });
+            }
+
+            const filtered = useMemo(function() {
+                return PROSPECTS.filter(function(p) {
+                    const crm = crmData[p.id] || {};
+                    const status = crm.status || 'Not Contacted';
+                    if (filterNiche !== 'All' && p.niche !== filterNiche) return false;
+                    if (filterStatus !== 'All' && status !== filterStatus) return false;
+                    if (search) {
+                        const q = search.toLowerCase();
+                        return p.name.toLowerCase().includes(q) || p.location.toLowerCase().includes(q);
+                    }
+                    return true;
+                });
+            }, [filterNiche, filterStatus, search, crmData]);
+
+            const counts = useMemo(function() {
+                const c = {};
+                PROSPECTS.forEach(function(p) {
+                    c[p.niche] = (c[p.niche] || 0) + 1;
+                });
+                return c;
+            }, []);
+
+            const statusCounts = useMemo(function() {
+                const c = {};
+                PROSPECTS.forEach(function(p) {
+                    const s = (crmData[p.id] || {}).status || 'Not Contacted';
+                    c[s] = (c[s] || 0) + 1;
+                });
+                return c;
+            }, [crmData]);
+
+            if (view === 'detail' && selectedId) {
+                const prospect = PROSPECTS.find(function(p) { return p.id === selectedId; });
+                if (prospect) {
+                    return e(ProspectDetail, {
+                        prospect: prospect,
+                        crm: crmData[selectedId] || {},
+                        onUpdateCrm: function(data) { updateCrm(selectedId, data); },
+                        onBack: function() { setView('list'); }
+                    });
+                }
+            }
+
+            return e('div', { className: 'min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4' },
+                e('div', { className: 'max-w-3xl mx-auto' },
+
+                    // Header
+                    e('div', { className: 'bg-white rounded-lg shadow-lg p-4 mb-4' },
+                        e('div', { className: 'flex items-center gap-3 mb-3' },
+                            e('span', { className: 'text-3xl' }, '❤️'),
+                            e('div', null,
+                                e('h1', { className: 'text-xl font-bold text-gray-800' }, 'Shepherds College'),
+                                e('p', { className: 'text-xs text-gray-500' }, 'Birmingham, AL — Business Prospecting List')
+                            )
+                        ),
+                        e('div', { className: 'flex flex-wrap gap-3 text-xs' },
+                            e('div', { className: 'bg-blue-50 rounded px-3 py-2' },
+                                e('div', { className: 'font-bold text-blue-700 text-sm' }, counts['HVAC'] || 0),
+                                e('div', { className: 'text-blue-600' }, 'HVAC Companies')
+                            ),
+                            e('div', { className: 'bg-purple-50 rounded px-3 py-2' },
+                                e('div', { className: 'font-bold text-purple-700 text-sm' }, counts['Property Management'] || 0),
+                                e('div', { className: 'text-purple-600' }, 'Property Mgmt')
+                            ),
+                            e('div', { className: 'bg-green-50 rounded px-3 py-2' },
+                                e('div', { className: 'font-bold text-green-700 text-sm' }, statusCounts['Committed'] || 0),
+                                e('div', { className: 'text-green-600' }, 'Committed')
+                            ),
+                            e('div', { className: 'bg-orange-50 rounded px-3 py-2' },
+                                e('div', { className: 'font-bold text-orange-700 text-sm' }, statusCounts['Follow Up Needed'] || 0),
+                                e('div', { className: 'text-orange-600' }, 'Follow Up')
+                            )
+                        )
+                    ),
+
+                    // Filters
+                    e('div', { className: 'bg-white rounded-lg shadow p-3 mb-4 flex flex-wrap gap-2 items-center' },
+                        e('input', {
+                            type: 'text',
+                            placeholder: 'Search by name or city...',
+                            value: search,
+                            onChange: function(ev) { setSearch(ev.target.value); },
+                            className: 'flex-1 min-w-32 p-2 border border-gray-300 rounded text-sm'
+                        }),
+                        e('select', {
+                            value: filterNiche,
+                            onChange: function(ev) { setFilterNiche(ev.target.value); },
+                            className: 'p-2 border border-gray-300 rounded text-sm'
+                        },
+                            e('option', { value: 'All' }, 'All Niches'),
+                            e('option', { value: 'HVAC' }, 'HVAC'),
+                            e('option', { value: 'Property Management' }, 'Property Mgmt')
+                        ),
+                        e('select', {
+                            value: filterStatus,
+                            onChange: function(ev) { setFilterStatus(ev.target.value); },
+                            className: 'p-2 border border-gray-300 rounded text-sm'
+                        },
+                            [e('option', { key: 'All', value: 'All' }, 'All Statuses')].concat(
+                                STATUS_OPTIONS.map(function(s) { return e('option', { key: s, value: s }, s); })
+                            )
+                        )
+                    ),
+
+                    // Results count
+                    e('p', { className: 'text-xs text-gray-500 mb-2 px-1' }, 'Showing ' + filtered.length + ' of ' + PROSPECTS.length + ' prospects'),
+
+                    // List
+                    e('div', { className: 'space-y-2' },
+                        filtered.map(function(prospect) {
+                            const crm = crmData[prospect.id] || {};
+                            const status = crm.status || 'Not Contacted';
+                            const noteCount = (crm.notes || []).length;
+
+                            return e('div', {
+                                key: prospect.id,
+                                onClick: function() { setSelectedId(prospect.id); setView('detail'); },
+                                className: 'bg-white rounded-lg shadow p-3 cursor-pointer hover:shadow-md hover:bg-blue-50 transition-all'
+                            },
+                                e('div', { className: 'flex items-start justify-between gap-2' },
+                                    e('div', { className: 'flex-1 min-w-0' },
+                                        e('p', { className: 'font-semibold text-gray-800 text-sm truncate' }, prospect.name),
+                                        e('div', { className: 'flex flex-wrap gap-1 mt-1' },
+                                            e('span', { className: 'text-xs px-2 py-0.5 rounded-full ' + (NICHE_COLORS[prospect.niche] || 'bg-gray-100 text-gray-600') }, prospect.niche),
+                                            e('span', { className: 'text-xs text-gray-500' }, prospect.location),
+                                            prospect.phone ? e('span', { className: 'text-xs text-gray-400' }, prospect.phone) : null
+                                        )
+                                    ),
+                                    e('div', { className: 'flex flex-col items-end gap-1 shrink-0' },
+                                        e('span', { className: 'text-xs px-2 py-0.5 rounded border whitespace-nowrap ' + (STATUS_COLORS[status] || STATUS_COLORS['Not Contacted']) }, status),
+                                        noteCount > 0 ? e('span', { className: 'text-xs text-gray-400' }, '📝 ' + noteCount) : null
+                                    )
+                                )
+                            );
+                        })
+                    ),
+
+                    filtered.length === 0 ? e('div', { className: 'bg-white rounded-lg shadow p-8 text-center text-gray-500 text-sm' }, 'No prospects match your filters.') : null
+                )
+            );
+        }
+
         ReactDOM.render(e(DonorApp), document.getElementById('root'));
     </script>
 </body>
