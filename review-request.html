@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Complete - Send Review Request</title>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100">
+
+    <!-- ================================================================
+         SETUP INSTRUCTIONS (read before going live)
+         ================================================================
+         1. Create a free account at https://www.emailjs.com
+         2. Add an Email Service (Gmail, Outlook, etc.) → note the Service ID
+         3. Create an Email Template with these variables:
+               {{to_email}}       - customer's email address
+               {{to_name}}        - customer's name
+               {{worker_name}}    - worker who completed the job
+               {{review_link}}    - your Google review URL
+            Example subject: "How did we do, {{to_name}}? Leave us a quick review!"
+            Example body:
+               Hi {{to_name}},
+
+               {{worker_name}} just finished your job and we hope everything went great!
+
+               We'd love to hear about your experience. Leaving a Google review
+               takes less than a minute and helps us a lot:
+
+               ⭐ {{review_link}}
+
+               Thank you for your business!
+         4. In this file, replace the three placeholders below:
+               YOUR_PUBLIC_KEY   → Account → General → Public Key
+               YOUR_SERVICE_ID   → Email Services tab → your service's ID
+               YOUR_TEMPLATE_ID  → Email Templates tab → your template's ID
+         5. Replace YOUR_GOOGLE_REVIEW_LINK with your actual Google review URL
+         ================================================================ -->
+
+    <div id="app"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+    <script>
+        // ── CONFIGURE THESE FOUR VALUES ──────────────────────────────────────
+        const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';
+        const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';
+        const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';
+        const GOOGLE_REVIEW_LINK  = 'YOUR_GOOGLE_REVIEW_LINK';
+        // ─────────────────────────────────────────────────────────────────────
+
+        emailjs.init(EMAILJS_PUBLIC_KEY);
+
+        const { useState, useCallback } = React;
+        const e = React.createElement;
+
+        const CONFIGURED = (
+            EMAILJS_PUBLIC_KEY  !== 'YOUR_PUBLIC_KEY' &&
+            EMAILJS_SERVICE_ID  !== 'YOUR_SERVICE_ID' &&
+            EMAILJS_TEMPLATE_ID !== 'YOUR_TEMPLATE_ID' &&
+            GOOGLE_REVIEW_LINK  !== 'YOUR_GOOGLE_REVIEW_LINK'
+        );
+
+        function SetupBanner() {
+            if (CONFIGURED) return null;
+            return e('div', { className: 'bg-amber-50 border-l-4 border-amber-400 p-4 mb-6 rounded-r-lg' },
+                e('p', { className: 'font-semibold text-amber-800 text-sm mb-1' }, '⚙️ Setup Required'),
+                e('p', { className: 'text-amber-700 text-xs' },
+                    'Open review-request.html in a text editor and fill in your EmailJS keys and Google Review link at the top of the script. See the comment block for step-by-step instructions.'
+                )
+            );
+        }
+
+        function Field({ label, type = 'text', value, onChange, placeholder, required }) {
+            return e('div', { className: 'mb-4' },
+                e('label', { className: 'block text-sm font-semibold text-gray-700 mb-1' },
+                    label,
+                    required && e('span', { className: 'text-red-500 ml-1' }, '*')
+                ),
+                e('input', {
+                    type,
+                    value,
+                    onChange: ev => onChange(ev.target.value),
+                    placeholder,
+                    required,
+                    className: 'w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-emerald-400 transition-colors'
+                })
+            );
+        }
+
+        function App() {
+            const [workerName,    setWorkerName]    = useState('');
+            const [customerName,  setCustomerName]  = useState('');
+            const [customerEmail, setCustomerEmail] = useState('');
+            const [status, setStatus] = useState('idle'); // idle | sending | success | error
+            const [errorMsg, setErrorMsg] = useState('');
+
+            const valid = workerName.trim() && customerName.trim() && customerEmail.trim();
+
+            const handleSubmit = useCallback(async function(ev) {
+                ev.preventDefault();
+                if (!valid) return;
+
+                if (!CONFIGURED) {
+                    setErrorMsg('Please complete the setup steps in the file before sending emails.');
+                    setStatus('error');
+                    return;
+                }
+
+                setStatus('sending');
+                setErrorMsg('');
+
+                try {
+                    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                        to_email:    customerEmail.trim(),
+                        to_name:     customerName.trim(),
+                        worker_name: workerName.trim(),
+                        review_link: GOOGLE_REVIEW_LINK,
+                    });
+                    setStatus('success');
+                } catch (err) {
+                    console.error('EmailJS error:', err);
+                    setErrorMsg(err?.text || 'Failed to send email. Check the console for details.');
+                    setStatus('error');
+                }
+            }, [workerName, customerName, customerEmail, valid]);
+
+            const handleReset = useCallback(function() {
+                setWorkerName('');
+                setCustomerName('');
+                setCustomerEmail('');
+                setStatus('idle');
+                setErrorMsg('');
+            }, []);
+
+            // ── Success screen ────────────────────────────────────────────────
+            if (status === 'success') {
+                return e('div', { className: 'min-h-screen flex items-center justify-center p-6' },
+                    e('div', { className: 'bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center' },
+                        e('div', { className: 'text-7xl mb-4' }, '✅'),
+                        e('h2', { className: 'text-2xl font-bold text-gray-800 mb-2' }, 'Review Request Sent!'),
+                        e('p', { className: 'text-gray-600 mb-1' },
+                            e('span', { className: 'font-medium' }, customerName),
+                            ' will receive a review link at'
+                        ),
+                        e('p', { className: 'text-emerald-600 font-semibold mb-6' }, customerEmail),
+                        e('button', {
+                            onClick: handleReset,
+                            className: 'w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors text-base'
+                        }, 'Done — Start New Job')
+                    )
+                );
+            }
+
+            // ── Main form ─────────────────────────────────────────────────────
+            return e('div', { className: 'min-h-screen flex items-center justify-center p-4' },
+                e('div', { className: 'max-w-md w-full' },
+
+                    // Header
+                    e('div', { className: 'text-center mb-8' },
+                        e('div', { className: 'text-6xl mb-3' }, '🏁'),
+                        e('h1', { className: 'text-3xl font-bold text-gray-800' }, 'Job Complete'),
+                        e('p', { className: 'text-gray-500 mt-1 text-sm' }, 'Fill in the details and send a Google review request to your customer.')
+                    ),
+
+                    e('div', { className: 'bg-white rounded-2xl shadow-xl p-6' },
+                        e(SetupBanner),
+
+                        e('form', { onSubmit: handleSubmit },
+
+                            e(Field, {
+                                label: 'Your Name (Worker)',
+                                value: workerName,
+                                onChange: setWorkerName,
+                                placeholder: 'e.g. Mike',
+                                required: true
+                            }),
+
+                            e(Field, {
+                                label: 'Customer Name',
+                                value: customerName,
+                                onChange: setCustomerName,
+                                placeholder: 'e.g. Sarah Johnson',
+                                required: true
+                            }),
+
+                            e(Field, {
+                                label: 'Customer Email',
+                                type: 'email',
+                                value: customerEmail,
+                                onChange: setCustomerEmail,
+                                placeholder: 'e.g. sarah@example.com',
+                                required: true
+                            }),
+
+                            // Error message
+                            status === 'error' && e('div', { className: 'bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl mb-4' },
+                                e('span', { className: 'font-semibold' }, 'Error: '),
+                                errorMsg
+                            ),
+
+                            // Submit button
+                            e('button', {
+                                type: 'submit',
+                                disabled: !valid || status === 'sending',
+                                className: [
+                                    'w-full py-4 rounded-xl font-bold text-lg transition-all',
+                                    valid && status !== 'sending'
+                                        ? 'bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-lg shadow-emerald-200'
+                                        : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                ].join(' ')
+                            },
+                                status === 'sending'
+                                    ? e('span', { className: 'flex items-center justify-center gap-2' },
+                                        e('svg', {
+                                            className: 'animate-spin h-5 w-5 text-white',
+                                            xmlns: 'http://www.w3.org/2000/svg',
+                                            fill: 'none',
+                                            viewBox: '0 0 24 24'
+                                        },
+                                            e('circle', { className: 'opacity-25', cx: '12', cy: '12', r: '10', stroke: 'currentColor', strokeWidth: '4' }),
+                                            e('path', { className: 'opacity-75', fill: 'currentColor', d: 'M4 12a8 8 0 018-8v8z' })
+                                        ),
+                                        'Sending...'
+                                    )
+                                    : '✅ Job Finished — Send Review Request'
+                            )
+                        )
+                    ),
+
+                    // Footer hint
+                    e('p', { className: 'text-center text-xs text-gray-400 mt-4' },
+                        'The customer will receive an email with your Google review link.'
+                    )
+                )
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('app'));
+        root.render(e(App));
+    </script>
+</body>
+</html>
