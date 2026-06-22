@@ -21,6 +21,7 @@
             const [showNoteModal, setShowNoteModal] = useState(false);
             const [noteText, setNoteText] = useState('');
             const [followUpDate, setFollowUpDate] = useState('');
+            const [exportSuccess, setExportSuccess] = useState(false);
             
             const statusOptions = ['Not Contacted', 'Contacted', 'Meeting Scheduled', 'Proposal Sent', 'Follow Up Needed', 'Committed', 'Not Interested'];
             
@@ -37,6 +38,81 @@
                 return colors[s] || colors['Not Contacted'];
             };
             
+            const exportToObsidian = function() {
+                const prospect = {
+                    name: 'Community Foundation of Greater Birmingham',
+                    type: 'Foundation',
+                    address: '2100 First Avenue North, Suite 700, Birmingham, AL 35203',
+                    phone: '(205) 327-3800',
+                    email: 'info@cfbham.org',
+                    website: 'cfbham.org',
+                    keyContact: 'Christopher Nanni, President & CEO',
+                    capacity: 'Principal Gift ($100K+)',
+                    missionAlignment: 'Has donor-advised funds focused on disability services and Christian education. Assets over $250M. Serves Jefferson, Shelby, Blount counties. Good source for Birmingham area donor connections.',
+                    nextSteps: 'Contact their program officers about disability education initiatives. Request meeting with Education Program Officer.'
+                };
+
+                const today = new Date().toISOString().split('T')[0];
+
+                const notesSection = notes.length > 0
+                    ? notes.map(function(n) {
+                        const d = new Date(n.date);
+                        const label = d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+                        return '### ' + label + '\n' + n.text;
+                    }).join('\n\n')
+                    : '*No notes yet.*';
+
+                const followUpLine = followUpDate ? '\n**Follow-up date:** ' + followUpDate + '\n' : '';
+
+                const md = [
+                    '---',
+                    'tags: [donor-prospect, ' + prospect.type.toLowerCase() + ', alabama, shepherds-college]',
+                    'status: "' + status + '"',
+                    'capacity: "' + prospect.capacity + '"',
+                    'location: Birmingham, AL',
+                    'key_contact: "' + prospect.keyContact + '"',
+                    'last_updated: ' + today,
+                    '---',
+                    '',
+                    '# ' + prospect.name,
+                    '',
+                    '## Contact Information',
+                    '- **Type:** ' + prospect.type,
+                    '- **Address:** ' + prospect.address,
+                    '- **Phone:** ' + prospect.phone,
+                    '- **Email:** ' + prospect.email,
+                    '- **Website:** ' + prospect.website,
+                    '- **Key Contact:** ' + prospect.keyContact,
+                    '',
+                    '## Status',
+                    '**' + status + '**' + followUpLine,
+                    '',
+                    '## Giving Capacity',
+                    prospect.capacity,
+                    '',
+                    '## Mission Alignment',
+                    prospect.missionAlignment,
+                    '',
+                    '## Next Steps',
+                    prospect.nextSteps,
+                    '',
+                    '## Notes',
+                    '',
+                    notesSection
+                ].join('\n');
+
+                const blob = new Blob([md], { type: 'text/markdown' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = prospect.name.replace(/[^a-z0-9]/gi, '-').replace(/-+/g, '-') + '.md';
+                a.click();
+                URL.revokeObjectURL(url);
+
+                setExportSuccess(true);
+                setTimeout(function() { setExportSuccess(false); }, 3000);
+            };
+
             const addNote = function() {
                 if (noteText.trim()) {
                     const newNote = {
@@ -197,6 +273,16 @@
                                 onClick: function() { setShowNoteModal(true); },
                                 className: 'w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 text-sm font-medium'
                             }, '+ Add Note')
+                        ),
+
+                        e('div', { className: 'border-t border-gray-200 pt-4' },
+                            e('p', { className: 'text-xs text-gray-500 mb-3' }, 'Export this prospect as a Markdown note to your Obsidian vault.'),
+                            e('button', {
+                                onClick: exportToObsidian,
+                                className: 'w-full py-2 px-4 rounded-lg text-sm font-medium transition-colors ' + (exportSuccess ? 'bg-green-600 text-white' : 'bg-purple-700 hover:bg-purple-800 text-white')
+                            },
+                                exportSuccess ? '✓ Downloaded — drop into your vault!' : '⬇ Export to Obsidian (.md)'
+                            )
                         )
                     ),
                     
