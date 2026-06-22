@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "vault": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "REPLACE_WITH_YOUR_VAULT_PATH"
+      ]
+    }
+  },
+  "permissions": {
+    "allow": [
+      "mcp__vault__read_file",
+      "mcp__vault__read_multiple_files",
+      "mcp__vault__list_directory",
+      "mcp__vault__search_files",
+      "mcp__vault__get_file_info",
+      "mcp__vault__write_file",
+      "mcp__vault__create_directory",
+      "mcp__vault__move_file"
+    ]
+  }
+}
