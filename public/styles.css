@@ -88,3 +88,15 @@ button:hover { background: #3f5bef; }
 .pill.nurturing { background: #16361f; color: #6ee7a0; }
 .fast { color: #6ee7a0; }
 .slow { color: #f2c761; }
+.lead pre {
+  white-space: pre-wrap;
+  background: #0b0e1a;
+  border: 1px solid #262c47;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  margin: 6px 0;
+}
+.lead details summary { cursor: pointer; color: #9fb0ff; }
+.lead ul { margin: 4px 0 0; padding-left: 18px; }
+.lead li { font-size: 12px; }

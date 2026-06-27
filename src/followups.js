@@ -1,37 +1,35 @@
-// Follow-up engine. 80% of sales need 5+ touches, but most agents stop after one.
-// This schedules a persistent cadence after HelloDondi's first contact so leads
-// don't go cold. For the MVP these are scheduled (logged) touches; a later
-// version sends them via HelloDondi / SMS / email.
+// Follow-up EMAIL engine — the "new system" that takes over after HelloDondi
+// hands off the call. 80% of sales need 5+ touches, but most agents stop after
+// one. This schedules a persistent email cadence and sends each touch when due.
 
-import { getLead, updateLead, addEvent } from "./leads.js";
+import { getLead, updateLead, addEvent, addEmail } from "./leads.js";
+import { sendEmail } from "./email.js";
+import { FOLLOWUP_SEQUENCE } from "./templates.js";
 
-// Touch cadence after the initial HelloDondi engagement.
-export const CADENCE = [
-  { offsetMins: 5, channel: "sms", template: "Hi {name}, it's your agent following up — happy to answer any questions about your search." },
-  { offsetMins: 60, channel: "call", template: "Quick call to {name} to talk through next steps." },
-  { offsetMins: 60 * 24, channel: "email", template: "Day 1 recap email to {name} with matching listings." },
-  { offsetMins: 60 * 24 * 3, channel: "sms", template: "Day 3 check-in with {name}." },
-  { offsetMins: 60 * 24 * 7, channel: "call", template: "Day 7 value call to {name}." },
-];
+// Compress time for demos: FOLLOWUP_SPEED=1 -> real cadence (minutes are minutes).
+// Set e.g. FOLLOWUP_SPEED=600 to make a "1 minute" offset fire in ~0.1s.
+const SPEED = Math.max(1, Number(process.env.FOLLOWUP_SPEED || 1));
 
 export async function scheduleFollowups(leadId) {
   const lead = await getLead(leadId);
   if (!lead) return null;
   const base = Date.now();
-  const followups = CADENCE.map((step, i) => ({
+  const followups = FOLLOWUP_SEQUENCE.map((step, i) => ({
     step: i + 1,
-    channel: step.channel,
-    dueAt: new Date(base + step.offsetMins * 60_000).toISOString(),
-    body: step.template.replace("{name}", lead.name.split(" ")[0] || "there"),
-    status: "scheduled", // scheduled | sent | skipped
+    key: step.key,
+    channel: "email",
+    dueAt: new Date(base + (step.offsetMins * 60_000) / SPEED).toISOString(),
+    subject: step.subject(lead),
+    body: step.body(lead),
+    status: "scheduled", // scheduled | sent | skipped | failed
   }));
   await updateLead(leadId, { followups, status: "nurturing" });
-  await addEvent(leadId, "followups_scheduled", `${followups.length} follow-ups queued`);
+  await addEvent(leadId, "followups_scheduled", `${followups.length} follow-up emails queued`);
   return followups;
 }
 
-// Returns follow-ups across all leads that are due now (for a worker/cron).
-export async function dueFollowups(leads) {
+// Returns due follow-ups across all leads (for the worker).
+export function dueFollowups(leads) {
   const now = Date.now();
   const due = [];
   for (const lead of leads) {
@@ -42,4 +40,30 @@ export async function dueFollowups(leads) {
     }
   }
   return due;
+}
+
+// Send one due follow-up and mark it.
+export async function sendFollowup(leadId, step) {
+  const lead = await getLead(leadId);
+  if (!lead) return null;
+  const f = (lead.followups || []).find((x) => x.step === step);
+  if (!f || f.status !== "scheduled") return null;
+
+  const result = await sendEmail({ to: lead.email, subject: f.subject, text: f.body });
+  f.status = result.sent ? "sent" : "failed";
+  f.sentAt = new Date().toISOString();
+  await updateLead(leadId, { followups: lead.followups });
+  await addEmail(leadId, { kind: `followup:${f.key}`, to: lead.email, subject: f.subject, ...result });
+  await addEvent(leadId, "followup_sent", `${f.key} email → ${lead.email} (${result.mode})`);
+  return result;
+}
+
+// Process all due follow-ups (called by the worker on an interval).
+export async function processDue(getLeads) {
+  const leads = await getLeads();
+  const due = dueFollowups(leads);
+  for (const d of due) {
+    await sendFollowup(d.leadId, d.step);
+  }
+  return due.length;
 }

@@ -10,20 +10,25 @@ answering system**: the moment a lead arrives, it's handed to HelloDondi so the
 prospect is engaged within seconds — then a persistent follow-up cadence keeps
 the lead warm (80% of sales need 5+ touches).
 
-## Flow
+## The call-handoff flow (primary path)
 
 ```
-Lead arrives (web form / portal email / FB lead ad / missed call)
+1. Caller phones the realtor → HelloDondi answers
+   and collects name, phone, email (+ transcript)
         │
-        ▼
-1. HelloDondi engages instantly   ← STEP ONE (the answering system)
+        ▼  HelloDondi POSTs the completed call to /api/hellodondi/callback
         │
-        ▼
-2. Speed-to-lead recorded (target: 60s)
+        ├─ 2. Transcript emailed to the REALTOR
+        ├─ 3. Confirmation emailed to the CALLER ("your agent got your call")
         │
-        ▼
-3. Follow-up cadence scheduled (5min → 1h → day 1 → day 3 → day 7)
+        ▼  ← the new system takes over here
+4. Follow-up EMAIL sequence starts automatically
+   (intro @5min → day 1 → day 3 → day 7), sent by a background worker
 ```
+
+There's also a non-call path (web form / portal email / FB lead ad) at
+`POST /api/leads`, which hands the lead to HelloDondi to engage outbound and
+then schedules the same follow-ups.
 
 ## Run it
 
@@ -60,23 +65,50 @@ HELLODONDI_CHANNEL=auto       # call | sms | auto
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| POST | `/api/leads` | Capture a lead → engage via HelloDondi → schedule follow-ups |
-| GET | `/api/leads` | List leads |
+| POST | `/api/hellodondi/callback` | **Call handoff.** HelloDondi POSTs a completed call → emails transcript to realtor, confirmation to caller, starts follow-ups. Body: `{ name, phone, email, transcript, summary?, callId? }` |
+| POST | `/api/leads` | Non-call lead → engage via HelloDondi → schedule follow-ups |
+| GET | `/api/leads` | List leads (with transcript, emails sent, follow-up status) |
 | GET | `/api/leads/:id` | One lead with full timeline |
 | GET | `/api/metrics` | Speed-to-lead dashboard metrics |
-| GET | `/api/followups/due` | Follow-ups due now (for a worker/cron) |
-| POST | `/api/hellodondi/callback` | HelloDondi status webhook (stub) |
+| GET | `/api/followups/due` | Follow-ups due now |
+| POST | `/api/followups/run` | Force-process due follow-ups (demo/cron) |
+
+### Configure HelloDondi to call this
+Point HelloDondi's post-call webhook at:
+`https://<your-replit-app>/api/hellodondi/callback`
+with a JSON body containing the caller's `name`, `phone`, `email`, and the
+`transcript`. That's the only integration needed for the handoff.
+
+## Email
+
+Transcript-to-realtor, caller-confirmation, and follow-ups all go through
+`src/email.js`. Set `SMTP_*` + `REALTOR_*` in `.env` (or Replit Secrets) to
+send for real; leave `SMTP_HOST` blank to run in simulation mode. Works with
+any SMTP provider (Resend, SendGrid, Mailgun, Gmail app password).
+
+## Deploy on Replit
+
+This repo includes a `.replit` config. Import the repo into Replit, add your
+secrets (`REALTOR_NAME`, `REALTOR_EMAIL`, `SMTP_*`, `HELLODONDI_*`) in the
+Secrets pane, and hit Run. The dashboard is served at the Repl's URL, and
+`/api/hellodondi/callback` is your HelloDondi webhook endpoint.
+
+> Tip for demos: set `FOLLOWUP_SPEED` high (e.g. `20000`) to watch the whole
+> follow-up sequence fire in seconds instead of days.
 
 ## Project layout
 
 ```
-server.js              Express app + routes
-src/speedToLead.js     Orchestration: capture → engage → follow up
-src/helloDondi.js      HelloDondi connector (STEP ONE)
-src/followups.js       Follow-up cadence engine
+server.js              Express app + routes + follow-up worker
+src/speedToLead.js     Orchestration (incl. handleHelloDondiCall handoff)
+src/helloDondi.js      HelloDondi connector (outbound engage path)
+src/email.js           SMTP/simulation email sender (nodemailer)
+src/templates.js       Email copy: transcript, confirmation, follow-up sequence
+src/followups.js       Follow-up EMAIL engine + worker logic
 src/leads.js           JSON-file lead store (swap for a DB later)
 public/                Dashboard (vanilla HTML/CSS/JS)
-scripts/seed.js        Demo data through the real flow
+scripts/seed.js        Demo HelloDondi call through the real flow
+.replit                Replit run/deploy config
 ```
 
 ## Roadmap (next steps after step one)

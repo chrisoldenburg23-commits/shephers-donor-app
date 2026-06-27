@@ -1,17 +1,37 @@
-// Seeds a few demo leads through the real speed-to-lead flow so the dashboard
-// has data. Run with: npm run seed
+// Seeds a demo HelloDondi call through the real handoff flow so the dashboard
+// has data: transcript-to-realtor, caller confirmation, and the follow-up
+// email sequence. Run with: npm run seed
 import "../src/loadEnv.js";
+import { handleHelloDondiCall } from "../src/speedToLead.js";
 import { handleNewLead } from "../src/speedToLead.js";
 
-const demo = [
-  { name: "Jordan Maxwell", phone: "+15125550101", source: "Zillow", message: "Interested in 412 Oak St, can I tour this weekend?" },
-  { name: "Priya Nair", email: "priya@example.com", source: "Facebook lead ad", message: "Looking for 3bd under $450k." },
-  { name: "Marcus Lee", phone: "+15125550133", source: "Website form", message: "Just got pre-approved, ready to buy." },
-  { name: "Sara Kim", phone: "+15125550144", source: "Missed call (HelloDondi)", message: "" },
-];
+// A completed HelloDondi call (what their callback would POST to us).
+const call = {
+  name: "Jordan Maxwell",
+  phone: "+15125550101",
+  email: "jordan@example.com",
+  source: "HelloDondi call",
+  callId: "dondi_demo_001",
+  summary: "Buyer interested in touring 412 Oak St this weekend.",
+  transcript:
+    "Dondi: Thanks for calling! Can I get your name?\n" +
+    "Caller: Jordan Maxwell.\n" +
+    "Dondi: Best phone and email to reach you?\n" +
+    "Caller: 512-555-0101, jordan@example.com.\n" +
+    "Dondi: Got it — what can the agent help with?\n" +
+    "Caller: I'd like to tour 412 Oak St this weekend.\n" +
+    "Dondi: Perfect, I'll pass this to your agent right away.",
+};
 
-for (const d of demo) {
-  const r = await handleNewLead(d);
-  console.log(`Seeded ${d.name}: engaged=${r.engaged} in ${r.speedToLeadSeconds}s (${r.answering.mode})`);
-}
+const r = await handleHelloDondiCall(call);
+console.log("Seeded HelloDondi call:", r);
+
+// A second lead via the web form path, for variety.
+await handleNewLead({
+  name: "Priya Nair",
+  email: "priya@example.com",
+  source: "Facebook lead ad",
+  message: "Looking for 3bd under $450k.",
+});
+
 console.log("Done. Start the server and open http://localhost:3000");

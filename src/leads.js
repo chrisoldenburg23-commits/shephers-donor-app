@@ -30,7 +30,7 @@ async function persist() {
   await writeFile(DATA_FILE, JSON.stringify(cache, null, 2));
 }
 
-export async function createLead({ name, phone, email, source, message }) {
+export async function createLead({ name, phone, email, source, message, transcript }) {
   const leads = await load();
   const lead = {
     id: randomUUID().slice(0, 8),
@@ -39,10 +39,12 @@ export async function createLead({ name, phone, email, source, message }) {
     email: email || "",
     source: source || "web",
     message: message || "",
+    transcript: transcript || "", // call transcript from HelloDondi
     createdAt: new Date().toISOString(),
     engagedAt: null, // set when HelloDondi engages — drives speed-to-lead metric
     status: "new", // new | engaged | failed | nurturing | won | lost
     answering: null, // result object from HelloDondi
+    emails: [], // log of emails sent (transcript, confirmation, follow-ups)
     followups: [], // scheduled / sent follow-up touches
     events: [{ at: new Date().toISOString(), type: "created", detail: `Lead in via ${source || "web"}` }],
   };
@@ -65,6 +67,14 @@ export async function updateLead(id, patch) {
   const lead = leads.find((l) => l.id === id);
   if (!lead) return null;
   Object.assign(lead, patch);
+  await persist();
+  return lead;
+}
+
+export async function addEmail(id, record) {
+  const lead = await getLead(id);
+  if (!lead) return null;
+  lead.emails.push({ at: new Date().toISOString(), ...record });
   await persist();
   return lead;
 }

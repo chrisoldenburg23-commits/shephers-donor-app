@@ -17,8 +17,19 @@
 
     <div class="grid">
       <section class="card">
-        <h2>New lead</h2>
-        <p class="hint">Submitting hands the lead to <strong>HelloDondi</strong> instantly (step one), then schedules follow-ups.</p>
+        <h2>📞 Simulate a HelloDondi call</h2>
+        <p class="hint">Mimics HelloDondi's callback after a call. Emails the <strong>transcript to the realtor</strong>, a <strong>confirmation to the caller</strong>, then starts the follow-up email sequence.</p>
+        <form id="callForm">
+          <input name="name" placeholder="Caller name" />
+          <input name="phone" placeholder="Phone (+1...)" />
+          <input name="email" placeholder="Caller email" />
+          <textarea name="transcript" placeholder="Call transcript"></textarea>
+          <button type="submit">Submit call &amp; hand off</button>
+        </form>
+        <div id="callResult" class="result"></div>
+
+        <h2 style="margin-top:22px;">Web-form lead</h2>
+        <p class="hint">Non-call path: hands to HelloDondi to engage, then schedules follow-ups.</p>
         <form id="leadForm">
           <input name="name" placeholder="Name" />
           <input name="phone" placeholder="Phone (+1...)" />
